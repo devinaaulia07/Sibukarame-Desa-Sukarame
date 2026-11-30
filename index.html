@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIBUKARAME - Arsip Surat Desa Sukarame</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HALAMAN DEPAN / LOGIN (SESUAI GAMBAR) -->
+  <div id="halamanLogin" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#065f46] via-[#115e59] to-[#064e3b] text-white p-4">
+    <div class="w-full max-w-sm text-center">
+      
+      <!-- Logo Gedung di Atas -->
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-3xl shadow-inner">
+        🏛️
+      </div>
+
+      <!-- Badge & Judul Desa -->
+      <span class="inline-block bg-emerald-500/25 border border-emerald-300/35 text-emerald-100 text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider">
+        Pemerintah Kabupaten Garut
+      </span>
+      <h1 class="text-2xl font-extrabold tracking-tight mt-1.5">DESA SUKARAME</h1>
+      <p class="text-xs text-emerald-100 mt-0.5">Kecamatan Leles · Sistem Arsip Pelayanan Surat (SIBUKARAME)</p>
+
+      <!-- Kartu Form Masuk -->
+      <div class="bg-white text-slate-800 rounded-2xl shadow-2xl p-6 mt-5 text-left">
+        <h2 class="text-lg font-bold text-slate-800">Masuk ke sistem</h2>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">Masukkan username dan kata sandi petugas.</p>
+
+        <form id="formLogin" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Username</label>
+            <input type="text" id="loginUser" required placeholder="Contoh: Desa Sukarame" class="w-full border-2 border-emerald-600/80 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-700">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Kata Sandi</label>
+            <div class="relative">
+              <input type="password" id="loginPass" required placeholder="sukarame.12" class="w-full bg-slate-100 border border-slate-200 rounded-lg pl-3 pr-16 py-2 text-sm focus:bg-white focus:outline-none focus:border-emerald-600">
+              <button type="button" onclick="toggleSandi('loginPass', this)" class="absolute right-3 top-2 text-xs font-bold text-emerald-700 hover:text-emerald-900">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <p id="pesanErrorLogin" class="text-xs text-rose-600 font-medium hidden">Username atau kata sandi salah!</p>
+
+          <button type="submit" class="w-full bg-[#047857] hover:bg-[#065f46] text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+            Masuk
+          </button>
+        </form>
+
+        <!-- Tautan Lupa Kata Sandi -->
+        <div class="text-center mt-4">
+          <button type="button" onclick="tampilKotakReset()" class="text-xs font-medium text-emerald-700 underline hover:text-emerald-900">
+            Lupa kata sandi?
+          </button>
+        </div>
+
+        <!-- Panel Reset Darurat (Muncul jika diklik) -->
+        <div id="kotakResetAkun" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2">
+          <p class="text-[11px] text-slate-500">
+            Ketik <b>RESET</b> untuk mengembalikan akun ke bawaan (<b>Desa Sukarame</b> / <b>sukarame.12</b>). Data arsip surat tetap aman.
+          </p>
+          <input type="text" id="inputKonfirmasiReset" placeholder="Ketik RESET" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+          <button type="button" onclick="resetAkunDarurat()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-1.5 rounded-lg">
+            Reset Akun ke Bawaan
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-emerald-200/80 mt-4">
+        SIBUKARAME · Data arsip tersimpan di komputer ini saja.
+      </p>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="aplikasiUtama" class="hidden flex-col min-h-screen">
+
+    <!-- HEADER HIJAU EMERALD -->
+    <header class="bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-900 text-white shadow-md no-print">
+      <div class="max-w-6xl mx-auto px-4 pt-4">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          
+          <!-- Logo & Nama Aplikasi -->
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center text-2xl shadow-inner">
+              🏛️
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="bg-emerald-500/30 border border-emerald-300/40 text-emerald-100 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  Pemerintah Kabupaten Garut
+                </span>
+                <span class="bg-white/15 text-emerald-50 text-[10px] font-medium px-2.5 py-0.5 rounded-full">
+                  Kecamatan Leles
+                </span>
+              </div>
+              <h1 class="text-xl md:text-2xl font-extrabold tracking-tight mt-1">
+                SIBUKARAME <span class="font-normal text-emerald-200 text-base md:text-lg">· DESA SUKARAME</span>
+              </h1>
+              <p class="text-xs text-emerald-100/90">
+                Sistem Informasi Buku Tamu &amp; Arsip Digital Pelayanan Surat
+              </p>
+            </div>
+          </div>
+
+          <!-- Kotak Jam & Operator Aktif -->
+          <div class="flex items-center gap-3 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2">
+            <div class="text-right">
+              <div id="jamLive" class="font-mono text-xs md:text-sm font-bold text-emerald-200">00.00.00 WIB</div>
+              <div id="tanggalLive" class="text-[11px] text-emerald-100">Memuat tanggal...</div>
+            </div>
+            <div class="h-8 w-px bg-white/25"></div>
+            <div class="text-xs">
+              <span class="block text-[10px] text-emerald-200 uppercase font-semibold">Operator Aktif</span>
+              <b id="namaOperator" class="text-white uppercase">ADMIN DESA</b>
+            </div>
+            <button onclick="logout()" class="ml-1 bg-white text-emerald-900 hover:bg-emerald-50 font-semibold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB NAVIGASI -->
+        <nav class="flex gap-1.5 mt-5 overflow-x-auto text-xs md:text-sm font-semibold">
+          <button onclick="bukaTab('tab-input')" id="btn-tab-input" class="tab-menu px-4 py-2.5 rounded-t-lg text-emerald-100 hover:bg-white/10 whitespace-nowrap">
+            📝 Registrasi Surat Baru
+          </button>
+          <button onclick="bukaTab('tab-arsip')" id="btn-tab-arsip" class="tab-menu px-4 py-2.5 rounded-t-lg bg-white text-emerald-900 whitespace-nowrap">
+            📒 Buku Arsip Digital <span id="badgeJumlah" class="bg-emerald-100 text-emerald-900 text-[11px] px-2 py-0.5 rounded-full ml-1">0</span>
+          </button>
+          <button onclick="bukaTab('tab-statistik')" id="btn-tab-statistik" class="tab-menu px-4 py-2.5 rounded-t-lg text-emerald-100 hover:bg-white/10 whitespace-nowrap">
+            📊 Laporan &amp; Statistik
+          </button>
+          <button onclick="bukaTab('tab-backup')" id="btn-tab-backup" class="tab-menu px-4 py-2.5 rounded-t-lg text-emerald-100 hover:bg-white/10 whitespace-nowrap">
+            🛡️ Backup &amp; Pengaturan
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full no-print">
+
+      <!-- TAB 1: REGISTRASI SURAT BARU -->
+      <section id="tab-input" class="konten-tab hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Formulir Pendaftaran Tamu &amp; Pelayanan Surat</h2>
+            <p class="text-xs text-slate-500">Isi data pemohon sesuai KTP/KK. Kolom bertanda (*) wajib diisi, selebihnya opsional sesuai kebutuhan surat.</p>
+          </div>
+          <span class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-3 py-1.5 rounded-lg">
+            Aplikasi: <b>SIBUKARAME</b>
+          </span>
+        </div>
+
+        <form id="formSurat" class="p-6 space-y-5">
+          <input type="hidden" id="editIndex" value="-1">
+
+          <!-- Bagian 1: Agenda Surat -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nomor Registrasi / Agenda *</label>
+              <input type="text" id="noSurat" required placeholder="Contoh: 470/001/DS-SKR/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tanggal Pengajuan *</label>
+              <input type="date" id="tanggal" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Waktu Pelayanan</label>
+              <input type="time" id="waktu" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+          </div>
+
+          <hr class="border-slate-200">
+
+          <!-- Bagian 2: Identitas Kependudukan (KTP / KK) -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">Data Identitas Kependudukan (Sesuai KTP / KK)</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Lengkap Pemohon *</label>
+                <input type="text" id="nama" required placeholder="Nama lengkap sesuai KTP" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">NIK (16 Digit)</label>
+                <input type="text" id="nik" maxlength="16" placeholder="3205xxxxxxxxxxxx (Opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nomor KK (16 Digit)</label>
+                <input type="text" id="noKk" maxlength="16" placeholder="3205xxxxxxxxxxxx (Opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tempat Lahir</label>
+                <input type="text" id="tempatLahir" placeholder="Contoh: Garut" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tanggal Lahir</label>
+                <input type="date" id="tanggalLahir" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jenis Kelamin</label>
+                <select id="jenisKelamin" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="">-- Pilih --</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Agama</label>
+                <select id="agama" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="">-- Pilih --</option>
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Pendidikan Terakhir</label>
+                <select id="pendidikan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="">-- Pilih --</option>
+                  <option value="Tidak / Belum Sekolah">Tidak / Belum Sekolah</option>
+                  <option value="Belum Tamat SD">Belum Tamat SD</option>
+                  <option value="SD / Sederajat">SD / Sederajat</option>
+                  <option value="SMP / Sederajat">SMP / Sederajat</option>
+                  <option value="SMA / SMK / Sederajat">SMA / SMK / Sederajat</option>
+                  <option value="Diploma (D1/D2/D3)">Diploma (D1/D2/D3)</option>
+                  <option value="Sarjana (S1 / D4)">Sarjana (S1 / D4)</option>
+                  <option value="Magister / Doktor (S2/S3)">Magister / Doktor (S2/S3)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Pekerjaan</label>
+                <input type="text" id="pekerjaan" placeholder="Contoh: Wiraswasta / Petani" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Status Perkawinan</label>
+                <select id="statusPerkawinan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="">-- Pilih --</option>
+                  <option value="Belum Kawin">Belum Kawin</option>
+                  <option value="Kawin">Kawin</option>
+                  <option value="Cerai Hidup">Cerai Hidup</option>
+                  <option value="Cerai Mati">Cerai Mati</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Status Hub. Keluarga</label>
+                <select id="statusKeluarga" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="">-- Pilih --</option>
+                  <option value="Kepala Keluarga">Kepala Keluarga</option>
+                  <option value="Istri">Istri</option>
+                  <option value="Anak">Anak</option>
+                  <option value="Menantu">Menantu</option>
+                  <option value="Cucu">Cucu</option>
+                  <option value="Orang Tua">Orang Tua</option>
+                  <option value="Famili Lain">Famili Lain</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Kewarganegaraan</label>
+                <select id="kewarganegaraan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="WNI">WNI (Indonesia)</option>
+                  <option value="WNA">WNA (Asing)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Ayah Kandung</label>
+                <input type="text" id="namaAyah" placeholder="Nama lengkap ayah (Opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Ibu Kandung</label>
+                <input type="text" id="namaIbu" placeholder="Nama lengkap ibu (Opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">No. HP / WhatsApp</label>
+                <input type="text" id="noHp" placeholder="0812xxxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 3: Alamat Domisili -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Dusun / Kampung *</label>
+              <select id="kampung" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">-- Pilih Kampung --</option>
+                <option value="Kp. Ciperang">Kp. Ciperang</option>
+                <option value="Kp. Segleng">Kp. Segleng</option>
+                <option value="Kp. Babakan Ciperang">Kp. Babakan Ciperang</option>
+                <option value="Kp. Talun Girang/Tonggoh">Kp. Talun Girang/Tonggoh</option>
+                <option value="Kp. Talun Hilir">Kp. Talun Hilir</option>
+                <option value="Kp. Sukarame">Kp. Sukarame</option>
+                <option value="Kp. Legok">Kp. Legok</option>
+                <option value="Kp. Keusik">Kp. Keusik</option>
+                <option value="Kp. Karang Tengah">Kp. Karang Tengah</option>
+                <option value="Kp. Caneang">Kp. Caneang</option>
+                <option value="Kp. Bojong Gede">Kp. Bojong Gede</option>
+                <option value="Kp. Ranca Hayam">Kp. Ranca Hayam</option>
+                <option value="Luar Wilayah">Luar Wilayah</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">RW *</label>
+              <select id="rw" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">RT *</label>
+              <input type="text" id="rt" required placeholder="Contoh: RT 02" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Desa / Kecamatan</label>
+              <input type="text" readonly value="Desa Sukarame, Kec. Leles" class="w-full bg-slate-200/70 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-600">
+            </div>
+          </div>
+
+          <!-- Bagian 4: Jenis Surat & Keperluan -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jenis Surat *</label>
+              <select id="jenisSurat" onchange="buatNomorOtomatis()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">-- Pilih Jenis Surat --</option>
+                <option value="Surat Keterangan Usaha (SKU)" data-kode="510">Surat Keterangan Usaha (SKU)</option>
+                <option value="Surat Keterangan Tidak Mampu (SKTM)" data-kode="401">Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="Surat Pengantar SKCK" data-kode="331">Surat Pengantar SKCK</option>
+                <option value="Surat Keterangan Domisili" data-kode="470">Surat Keterangan Domisili</option>
+                <option value="Surat Pengantar Nikah" data-kode="474.2">Surat Pengantar Nikah</option>
+                <option value="Surat Keterangan Kelahiran" data-kode="472.11">Surat Keterangan Kelahiran</option>
+                <option value="Surat Keterangan Kematian" data-kode="472.12">Surat Keterangan Kematian</option>
+                <option value="Surat Pengantar Pembuatan/Perubahan KTP-el" data-kode="000">Surat Pengantar Pembuatan/Perubahan KTP-el</option>
+                <option value="Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)" data-kode="000">Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)</option>
+                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Lain-lain</option>
+                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Pengantar Pindah Datang</option>
+                <option value="Surat Keterangan Beda Nama / Beda Identitas" data-kode="000">Surat Keterangan Beda Nama / Beda Identitas</option>
+                <option value="Surat Keterangan Belum Menikah" data-kode="000">Surat Keterangan Belum Menikah</option>
+                <option value="Surat Keterangan Penghasilan Orang Tua" data-kode="000">Surat Keterangan Penghasilan Orang Tua</option>
+                <option value="Surat Keterangan Berkelakuan Baik" data-kode="000">Surat Keterangan Berkelakuan Baik</option>
+                <option value="Surat Keterangan Tanah (SKT)" data-kode="000">Surat Keterangan Tanah (SKT)</option>
+                <option value="Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)" data-kode="000">Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)</option>
+                <option value="Lain-lain" data-kode="000">Surat Lain-lain</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Petugas Pelayanan *</label>
+              <input type="text" id="petugas" required placeholder="Nama petugas loket" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Status Surat *</label>
+              <select id="status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Diproses">⏳ Sedang Diproses</option>
+                <option value="Selesai">✅ Selesai</option>
+                <option value="Ditolak">❌ Ditolak</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Keperluan / Keterangan *</label>
+            <textarea id="keperluan" rows="2" required placeholder="Tuliskan keperluan pengajuan surat..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <button type="button" onclick="resetForm()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm hover:bg-slate-50">Reset</button>
+            <button type="submit" id="tombolSimpan" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold">💾 Simpan ke Buku Arsip</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: BUKU ARSIP DIGITAL -->
+      <section id="tab-arsip" class="konten-tab bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Bar Pencarian & Filter -->
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-2.5">
+          <input type="text" id="inputCari" onkeyup="tampilTabel()" placeholder="Cari NIK, No. KK, nama pemohon, nomor registrasi..." class="flex-1 min-w-[200px] border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm focus:outline-none focus:border-emerald-600">
+          
+          <select id="filterJenis" onchange="tampilTabel()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+                <option value="">-- Pilih Jenis Surat --</option>
+                <option value="Surat Keterangan Usaha (SKU)" data-kode="510">Surat Keterangan Usaha (SKU)</option>
+                <option value="Surat Keterangan Tidak Mampu (SKTM)" data-kode="401">Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="Surat Pengantar SKCK" data-kode="331">Surat Pengantar SKCK</option>
+                <option value="Surat Keterangan Domisili" data-kode="470">Surat Keterangan Domisili</option>
+                <option value="Surat Pengantar Nikah" data-kode="474.2">Surat Pengantar Nikah</option>
+                <option value="Surat Keterangan Kelahiran" data-kode="472.11">Surat Keterangan Kelahiran</option>
+                <option value="Surat Keterangan Kematian" data-kode="472.12">Surat Keterangan Kematian</option>
+                <option value="Surat Pengantar Pembuatan/Perubahan KTP-el" data-kode="000">Surat Pengantar Pembuatan/Perubahan KTP-el</option>
+                <option value="Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)" data-kode="000">Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)</option>
+                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Lain-lain</option>
+                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Pengantar Pindah Datang</option>
+                <option value="Surat Keterangan Beda Nama / Beda Identitas" data-kode="000">Surat Keterangan Beda Nama / Beda Identitas</option>
+                <option value="Surat Keterangan Belum Menikah" data-kode="000">Surat Keterangan Belum Menikah</option>
+                <option value="Surat Keterangan Penghasilan Orang Tua" data-kode="000">Surat Keterangan Penghasilan Orang Tua</option>
+                <option value="Surat Keterangan Berkelakuan Baik" data-kode="000">Surat Keterangan Berkelakuan Baik</option>
+                <option value="Surat Keterangan Tanah (SKT)" data-kode="000">Surat Keterangan Tanah (SKT)</option>
+                <option value="Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)" data-kode="000">Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)</option>
+                <option value="Lain-lain" data-kode="000">Surat Lain-lain</option>
+          </select>
+
+          <select id="filterStatus" onchange="tampilTabel()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+            <option value="">Semua status</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+
+          <input type="date" id="filterDari" onchange="tampilTabel()" title="Dari tanggal" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+          <input type="date" id="filterSampai" onchange="tampilTabel()" title="Sampai tanggal" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+
+          <button onclick="resetFilter()" title="Reset Filter" class="border border-slate-300 hover:bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-600">
+            ✕
+          </button>
+        </div>
+
+        <!-- Bar Hitung & Ekspor -->
+        <div class="px-4 py-3 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
+          <span id="teksJumlah">Menampilkan <b>0</b> dari total <b>0</b> berkas arsip</span>
+          <button onclick="eksporExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-3.5 py-1.5 rounded-lg transition">
+            Ekspor ke Excel (.csv)
+          </button>
+        </div>
+
+        <!-- Tabel Arsip -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-slate-500 uppercase text-[11px] tracking-wider">
+                <th class="py-3 px-4">No</th>
+                <th class="py-3 px-4">No. Registrasi &amp; Tanggal</th>
+                <th class="py-3 px-4">Pemohon (NIK / KK)</th>
+                <th class="py-3 px-4">Wilayah</th>
+                <th class="py-3 px-4">Jenis Surat &amp; Keperluan</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Petugas</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelArsip" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div id="pesanKosong" class="py-12 text-center text-xs md:text-sm text-slate-500">
+          Belum ada arsip. Buka tab Registrasi Surat Baru untuk mencatat permohonan pertama.
+        </div>
+      </section>
+
+      <!-- TAB 3: LAPORAN & STATISTIK -->
+      <section id="tab-statistik" class="konten-tab hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Total Semua Arsip</p>
+            <h3 id="statTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+            <span class="text-[11px] text-emerald-600">tercatat di SIBUKARAME</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Pelayanan Hari Ini</p>
+            <h3 id="statHariIni" class="text-3xl font-extrabold text-teal-800 mt-1">0</h3>
+            <span class="text-[11px] text-teal-600">berkas masuk hari ini</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Surat Selesai</p>
+            <h3 id="statSelesai" class="text-3xl font-extrabold text-emerald-700 mt-1">0</h3>
+            <span class="text-[11px] text-emerald-600">sudah diterbitkan</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Dalam Proses</p>
+            <h3 id="statProses" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+            <span class="text-[11px] text-amber-600">menunggu penyelesaian</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BACKUP & PENGATURAN -->
+      <section id="tab-backup" class="konten-tab hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Cadangan Data &amp; Pengaturan Akun Petugas</h2>
+          <p class="text-xs text-slate-500 mt-1">Unduh cadangan arsip secara berkala serta ubah username, nama operator, dan kata sandi login.</p>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h4 class="font-bold text-sm mb-1">Unduh Cadangan (JSON)</h4>
+            <p class="text-xs text-slate-500 mb-3">Simpan seluruh data arsip ke flashdisk atau Google Drive desa.</p>
+            <button onclick="backupData()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              Unduh File Cadangan
+            </button>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h4 class="font-bold text-sm mb-1">Pulihkan dari Cadangan</h4>
+            <p class="text-xs text-slate-500 mb-3">Muat kembali arsip dari file cadangan (.json) sebelumnya.</p>
+            <input type="file" id="fileRestore" accept=".json" onchange="restoreData(event)" class="hidden">
+            <button onclick="document.getElementById('fileRestore').click()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              Pilih File Cadangan
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Ubah Username & Kata Sandi -->
+        <div class="pt-5 border-t border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Ubah Username &amp; Kata Sandi Petugas</h3>
+          <form id="formUbahAkun" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Operator Aktif *</label>
+              <input type="text" id="editNamaOperator" required placeholder="Contoh: IIS AMINAH" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Username Baru *</label>
+              <input type="text" id="editUsername" required placeholder="Contoh: Desa Sukarame" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Kata Sandi Lama (Konfirmasi) *</label>
+              <div class="relative">
+                <input type="password" id="passLama" required placeholder="Masukkan sandi saat ini" class="w-full border border-slate-300 rounded-lg pl-3 pr-16 py-2 text-sm">
+                <button type="button" onclick="toggleSandi('passLama', this)" class="absolute right-3 top-2 text-xs font-bold text-emerald-700">Lihat</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Kata Sandi Baru (Opsional)</label>
+              <div class="relative">
+                <input type="password" id="passBaru" placeholder="Kosongkan jika tidak diganti" class="w-full border border-slate-300 rounded-lg pl-3 pr-16 py-2 text-sm">
+                <button type="button" onclick="toggleSandi('passBaru', this)" class="absolute right-3 top-2 text-xs font-bold text-emerald-700">Lihat</button>
+              </div>
+            </div>
+            <div class="md:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+              <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-5 py-2.5 rounded-lg">
+                Simpan Perubahan Akun
+              </button>
+              <button type="button" onclick="resetAkunDefault()" class="text-xs text-slate-500 hover:text-rose-600 underline">
+                Kembalikan ke akun bawaan (Desa Sukarame / sukarame.12)
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 text-center text-xs text-slate-500 no-print">
+      <b>SIBUKARAME</b> · Sistem Informasi Buku Tamu &amp; Arsip Pelayanan Surat Desa Sukarame · Kecamatan Leles, Kabupaten Garut
+    </footer>
+  </div>
+
+  <!-- MODAL DETAIL & CETAK TANDA TERIMA -->
+  <div id="modalCetak" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+      <div id="areaCetak" class="text-xs space-y-3">
+        <div class="text-center border-b-2 border-slate-800 pb-2">
+          <h3 class="font-bold text-sm uppercase">Pemerintah Kabupaten Garut</h3>
+          <h4 class="font-bold uppercase">Kecamatan Leles – Desa Sukarame</h4>
+          <p class="text-[11px] text-slate-500">Bukti Pendaftaran &amp; Detail Arsip Pelayanan Surat (SIBUKARAME)</p>
+        </div>
+        <div id="isiResi" class="space-y-1 pt-2"></div>
+        <div class="grid grid-cols-2 text-center pt-5">
+          <div>
+            <p>Pemohon</p>
+            <div class="h-12"></div>
+            <p id="ttdPemohon" class="font-bold underline"></p>
+          </div>
+          <div>
+            <p>Petugas Pelayanan</p>
+            <div class="h-12"></div>
+            <p id="ttdPetugas" class="font-bold underline"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t no-print">
+        <button onclick="tutupModal()" class="px-4 py-1.5 border border-slate-300 rounded-lg text-xs">Tutup</button>
+        <button onclick="window.print()" class="px-4 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-semibold">🖨️ Cetak Tanda Terima</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

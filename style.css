@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Aturan cetak tanda terima */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  #modalCetak {
+    position: static;
+    background: white;
+    padding: 0;
+  }
+  #areaCetak {
+    width: 100%;
+    color: black;
+  }
+}

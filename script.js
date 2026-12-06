@@ -36,7 +36,6 @@ window.onload = function () {
 
 // --- SINKRONISASI REAL-TIME ANTAR HP & LAPTOP ---
 function pantauDatabaseOnline() {
-  // 1. Pantau data akun petugas dari Firebase
   db.ref("pengaturan/akun").on("value", function (snapshot) {
     if (snapshot.exists()) {
       akunAktif = snapshot.val();
@@ -48,7 +47,6 @@ function pantauDatabaseOnline() {
     cekLogin();
   });
 
-  // 2. Pantau data arsip surat secara otomatis (HP <-> Laptop)
   db.ref("arsip_surat").on("value", function (snapshot) {
     const val = snapshot.val();
     if (val) {
@@ -222,13 +220,19 @@ function bukaTab(namaTab) {
 // --- NOMOR SURAT & FORMULIR ---
 function buatNomorOtomatis() {
   if (document.getElementById("editIndex").value !== "-1") return;
-  const selectJenis = document.getElementById("jenisSurat");
-  const option = selectJenis.options[selectJenis.selectedIndex];
-  const kode = option && option.dataset.kode ? option.dataset.kode : "470";
-  const tahun = new Date().getFullYear();
-  const urut = String(dataArsip.length + 1).padStart(3, "0");
 
-  document.getElementById("noSurat").value = `${kode}/${urut}/DS-SKR/${tahun}`;
+  const selectJenis = document.getElementById("jenisSurat");
+  const jenisTerpilih = selectJenis.value;
+
+  if (!jenisTerpilih) {
+    document.getElementById("noSurat").value = "";
+    return;
+  }
+
+  const option = selectJenis.options[selectJenis.selectedIndex];
+  const formatKode = option && option.dataset.kode ? option.dataset.kode : "";
+
+  document.getElementById("noSurat").value = formatKode;
 }
 
 document.getElementById("nik").addEventListener("input", function () {
@@ -490,47 +494,99 @@ function eksporExcel() {
     alert("Belum ada data untuk diekspor.");
     return;
   }
-  let csv =
-    "No Registrasi,Tanggal,Waktu,Nama,NIK,No KK,Tempat Lahir,Tanggal Lahir,Jenis Kelamin,Agama,Pendidikan,Pekerjaan,Status Perkawinan,Status Hub Keluarga,Kewarganegaraan,Nama Ayah,Nama Ibu,No HP,Kampung,RW,RT,Jenis Surat,Keperluan,Petugas,Status\n";
-  dataArsip.forEach((d) => {
-    const nikStr = d.nik ? `'${d.nik}` : "";
-    const kkStr = d.noKk ? `'${d.noKk}` : "";
-    csv += `"${d.noSurat}","${d.tanggal}","${d.waktu || ""}","${d.nama}",${nikStr},${kkStr},"${d.tempatLahir || ""}","${d.tanggalLahir || ""}","${d.jenisKelamin || ""}","${d.agama || ""}","${d.pendidikan || ""}","${d.pekerjaan || ""}","${d.statusPerkawinan || ""}","${d.statusKeluarga || ""}","${d.kewarganegaraan || ""}","${d.namaAyah || ""}","${d.namaIbu || ""}","${d.noHp || ""}","${d.kampung}","${d.rw}","${d.rt}","${d.jenisSurat}","${d.keperluan}","${d.petugas}","${d.status}"\n`;
-  });
 
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  let barisTabel = dataArsip
+    .map((d, index) => {
+      const ttl = [d.tempatLahir, d.tanggalLahir].filter(Boolean).join(", ") || "-";
+      const alamat = `${d.kampung || "-"}, ${d.rw || "-"} / ${d.rt || "-"}`;
+      return `
+        <tr>
+          <td style="text-align:center;">${index + 1}</td>
+          <td style="mso-number-format:'\\@'; font-weight:bold;">${d.noSurat || "-"}</td>
+          <td style="text-align:center;">${d.tanggal || "-"}</td>
+          <td style="text-align:center;">${d.waktu || "-"}</td>
+          <td style="text-transform:uppercase;">${d.nama || "-"}</td>
+          <td style="mso-number-format:'\\@';">${d.nik || "-"}</td>
+          <td style="mso-number-format:'\\@';">${d.noKk || "-"}</td>
+          <td>${ttl}</td>
+          <td style="text-align:center;">${d.jenisKelamin || "-"}</td>
+          <td style="text-align:center;">${d.agama || "-"}</td>
+          <td>${d.pendidikan || "-"}</td>
+          <td>${d.pekerjaan || "-"}</td>
+          <td>${d.statusPerkawinan || "-"}</td>
+          <td>${d.statusKeluarga || "-"}</td>
+          <td style="text-align:center;">${d.kewarganegaraan || "WNI"}</td>
+          <td>${d.namaAyah || "-"}</td>
+          <td>${d.namaIbu || "-"}</td>
+          <td style="mso-number-format:'\\@';">${d.noHp || "-"}</td>
+          <td>${alamat}</td>
+          <td>${d.jenisSurat || "-"}</td>
+          <td>${d.keperluan || "-"}</td>
+          <td>${d.petugas || "-"}</td>
+          <td style="text-align:center; font-weight:bold;">${d.status || "-"}</td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  const htmlExcel = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:x="urn:schemas-microsoft-com:office:excel"
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { font-family: Arial, sans-serif; font-size: 11pt; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #334155; padding: 6px 8px; vertical-align: middle; }
+        th { background-color: #065f46; color: #ffffff; font-weight: bold; text-align: center; }
+        .kop { border: none; text-align: center; font-weight: bold; font-size: 13pt; }
+        .subkop { border: none; text-align: center; font-size: 10pt; color: #334155; padding-bottom: 10px; }
+      </style>
+    </head>
+    <body>
+      <table>
+        <tr><td colspan="23" class="kop">PEMERINTAH KABUPATEN GARUT · KECAMATAN LELES</td></tr>
+        <tr><td colspan="23" class="kop">BUKU ARSIP DIGITAL PELAYANAN SURAT DESA SUKARAME (SIBUKARAME)</td></tr>
+        <tr><td colspan="23" class="subkop">Dicetak pada: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</td></tr>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>No. Registrasi / Agenda</th>
+            <th>Tanggal</th>
+            <th>Waktu</th>
+            <th>Nama Lengkap Pemohon</th>
+            <th>NIK</th>
+            <th>Nomor KK</th>
+            <th>Tempat, Tanggal Lahir</th>
+            <th>Jenis Kelamin</th>
+            <th>Agama</th>
+            <th>Pendidikan</th>
+            <th>Pekerjaan</th>
+            <th>Status Perkawinan</th>
+            <th>Status Hub. Keluarga</th>
+            <th>Kewarganegaraan</th>
+            <th>Nama Ayah</th>
+            <th>Nama Ibu</th>
+            <th>No. HP / WA</th>
+            <th>Alamat (Kampung, RW/RT)</th>
+            <th>Jenis Surat</th>
+            <th>Keperluan</th>
+            <th>Petugas</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${barisTabel}
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `;
+
+  const blob = new Blob(["\uFEFF" + htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "Arsip_Surat_SIBUKARAME.csv";
+  link.download = `Arsip_Surat_Desa_Sukarame_${new Date().toISOString().split("T")[0]}.xls`;
   link.click();
-}
-
-function backupData() {
-  const blob = new Blob([JSON.stringify(dataArsip, null, 2)], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "Backup_SIBUKARAME.json";
-  link.click();
-}
-
-function restoreData(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    try {
-      const hasil = JSON.parse(e.target.result);
-      if (Array.isArray(hasil)) {
-        hasil.forEach((item) => {
-          delete item.idFirebase;
-          db.ref("arsip_surat").push(item);
-        });
-        alert("Data cadangan berhasil dipulihkan ke database online!");
-      }
-    } catch (err) {
-      alert("File backup tidak valid!");
-    }
-  };
-  reader.readAsText(file);
 }

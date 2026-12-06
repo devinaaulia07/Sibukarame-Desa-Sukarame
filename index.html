@@ -9,7 +9,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- HALAMAN DEPAN / LOGIN (SESUAI GAMBAR) -->
+  <!-- HALAMAN DEPAN / LOGIN -->
   <div id="halamanLogin" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#065f46] via-[#115e59] to-[#064e3b] text-white p-4">
     <div class="w-full max-w-sm text-center">
       
@@ -73,7 +73,7 @@
       </div>
 
       <p class="text-[11px] text-emerald-200/80 mt-4">
-        SIBUKARAME · Data arsip tersimpan di komputer ini saja.
+        SIBUKARAME · Tersinkronisasi otomatis antar perangkat.
       </p>
     </div>
   </div>
@@ -166,7 +166,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nomor Registrasi / Agenda *</label>
-              <input type="text" id="noSurat" required placeholder="Contoh: 470/001/DS-SKR/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
+              <input type="text" id="noSurat" required placeholder="Pilih jenis surat dahulu..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tanggal Pengajuan *</label>
@@ -338,24 +338,22 @@
               <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jenis Surat *</label>
               <select id="jenisSurat" onchange="buatNomorOtomatis()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 <option value="">-- Pilih Jenis Surat --</option>
-                <option value="Surat Keterangan Usaha (SKU)" data-kode="510">Surat Keterangan Usaha (SKU)</option>
-                <option value="Surat Keterangan Tidak Mampu (SKTM)" data-kode="401">Surat Keterangan Tidak Mampu (SKTM)</option>
-                <option value="Surat Pengantar SKCK" data-kode="331">Surat Pengantar SKCK</option>
-                <option value="Surat Keterangan Domisili" data-kode="470">Surat Keterangan Domisili</option>
-                <option value="Surat Pengantar Nikah" data-kode="474.2">Surat Pengantar Nikah</option>
-                <option value="Surat Keterangan Kelahiran" data-kode="472.11">Surat Keterangan Kelahiran</option>
-                <option value="Surat Keterangan Kematian" data-kode="472.12">Surat Keterangan Kematian</option>
-                <option value="Surat Pengantar Pembuatan/Perubahan KTP-el" data-kode="000">Surat Pengantar Pembuatan/Perubahan KTP-el</option>
-                <option value="Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)" data-kode="000">Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)</option>
-                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Lain-lain</option>
-                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Pengantar Pindah Datang</option>
-                <option value="Surat Keterangan Beda Nama / Beda Identitas" data-kode="000">Surat Keterangan Beda Nama / Beda Identitas</option>
-                <option value="Surat Keterangan Belum Menikah" data-kode="000">Surat Keterangan Belum Menikah</option>
-                <option value="Surat Keterangan Penghasilan Orang Tua" data-kode="000">Surat Keterangan Penghasilan Orang Tua</option>
-                <option value="Surat Keterangan Berkelakuan Baik" data-kode="000">Surat Keterangan Berkelakuan Baik</option>
-                <option value="Surat Keterangan Tanah (SKT)" data-kode="000">Surat Keterangan Tanah (SKT)</option>
-                <option value="Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)" data-kode="000">Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)</option>
-                <option value="Lain-lain" data-kode="000">Surat Lain-lain</option>
+                <option value="Surat Keterangan Usaha (SKU)" data-kode="400.7.22.1/2004/DS.  /  /2026">Surat Keterangan Usaha (SKU)</option>
+                <option value="Surat Keterangan Tidak Mampu (SKTM)" data-kode="400.9.14/DS.  /  /2026">Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="Surat Pengantar SKCK" >Surat Pengantar SKCK</option>
+                <option value="Surat Keterangan Domisili" data-kode="400.12.2.1/DS.  /  /2026">Surat Keterangan Domisili</option>
+                <option value="Surat Pengantar Nikah" >Surat Pengantar Nikah</option>
+                <option value="Buku Catatan Komsen Kelahiran" data-kode="400.12.3.1/DS.  /  /2026">Buku Catatan Komsen Kelahiran</option>
+                <option value="Buku Catatan Komsen Kematian" data-kode="400.12.3.1/DS.  /  /2026">Buku Catatan Komsen Kematian</option>
+                <option value="Surat Pengantar Pembuatan KTP" data-kode="400.12.2.1/DS.  /  /2026">Surat Pengantar Pembuatan KTP</option>
+                <option value="Surat Pengantar Pembuatan Kartu Keluarga (KK)" data-kode="400.12.3.4/DS.  /  /2026">Surat Pengantar Pembuatan Kartu Keluarga (KK)</option>
+                <option value="Surat Pengantar Pindah" data-kode="400.12.2.2/DS-  /  /2026">Surat Pengantar Pindah</option>
+                <option value="Surat Keterangan Beda Nama" >Surat Keterangan Beda Nama</option>
+                <option value="Surat Keterangan" >Surat Keterangan</option>
+                <option value="Surat Izin Keramaian" >Surat Izin Keramaian</option>
+                <option value="Surat Keterangan Waris" >Surat Keterangan Waris</option>
+                <option value="Buku Catatan Surat Penceraian" >Buku Catatan Surat Penceraian</option>
+                <option value="Lain-lain" >Surat Lain-lain</option>
               </select>
             </div>
             <div>
@@ -391,25 +389,23 @@
           <input type="text" id="inputCari" onkeyup="tampilTabel()" placeholder="Cari NIK, No. KK, nama pemohon, nomor registrasi..." class="flex-1 min-w-[200px] border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm focus:outline-none focus:border-emerald-600">
           
           <select id="filterJenis" onchange="tampilTabel()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
-                <option value="">-- Pilih Jenis Surat --</option>
-                <option value="Surat Keterangan Usaha (SKU)" data-kode="510">Surat Keterangan Usaha (SKU)</option>
-                <option value="Surat Keterangan Tidak Mampu (SKTM)" data-kode="401">Surat Keterangan Tidak Mampu (SKTM)</option>
-                <option value="Surat Pengantar SKCK" data-kode="331">Surat Pengantar SKCK</option>
-                <option value="Surat Keterangan Domisili" data-kode="470">Surat Keterangan Domisili</option>
-                <option value="Surat Pengantar Nikah" data-kode="474.2">Surat Pengantar Nikah</option>
-                <option value="Surat Keterangan Kelahiran" data-kode="472.11">Surat Keterangan Kelahiran</option>
-                <option value="Surat Keterangan Kematian" data-kode="472.12">Surat Keterangan Kematian</option>
-                <option value="Surat Pengantar Pembuatan/Perubahan KTP-el" data-kode="000">Surat Pengantar Pembuatan/Perubahan KTP-el</option>
-                <option value="Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)" data-kode="000">Surat Pengantar Pembuatan/Perubahan Kartu Keluarga (KK)</option>
-                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Lain-lain</option>
-                <option value="Surat Pengantar Pindah Datang" data-kode="000">Surat Pengantar Pindah Datang</option>
-                <option value="Surat Keterangan Beda Nama / Beda Identitas" data-kode="000">Surat Keterangan Beda Nama / Beda Identitas</option>
-                <option value="Surat Keterangan Belum Menikah" data-kode="000">Surat Keterangan Belum Menikah</option>
-                <option value="Surat Keterangan Penghasilan Orang Tua" data-kode="000">Surat Keterangan Penghasilan Orang Tua</option>
-                <option value="Surat Keterangan Berkelakuan Baik" data-kode="000">Surat Keterangan Berkelakuan Baik</option>
-                <option value="Surat Keterangan Tanah (SKT)" data-kode="000">Surat Keterangan Tanah (SKT)</option>
-                <option value="Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)" data-kode="000">Surat Pengantar Izin Mendirikan Bangunan (PBG / IMB)</option>
-                <option value="Lain-lain" data-kode="000">Surat Lain-lain</option>
+            <option value="">Semua jenis surat</option>
+            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+            <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
+            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+            <option value="Surat Pengantar Nikah">Surat Pengantar Nikah</option>
+            <option value="Buku Catatan Komsen Kelahiran">Buku Catatan Komsen Kelahiran</option>
+            <option value="Buku Catatan Komsen Kematian">Buku Catatan Komsen Kematian</option>
+            <option value="Surat Pengantar Pembuatan KTP">Surat Pengantar Pembuatan KTP</option>
+            <option value="Surat Pengantar Pembuatan Kartu Keluarga (KK)">Surat Pengantar Pembuatan Kartu Keluarga (KK)</option>
+            <option value="Surat Pengantar Pindah">Surat Pengantar Pindah</option>
+            <option value="Surat Keterangan Beda Nama">Surat Keterangan Beda Nama</option>
+            <option value="Surat Keterangan">Surat Keterangan</option>
+            <option value="Surat Izin Keramaian">Surat Izin Keramaian</option>
+            <option value="Surat Keterangan Waris">Surat Keterangan Waris</option>
+            <option value="Buku Catatan Surat Penceraian">Buku Catatan Surat Penceraian</option>
+            <option value="Lain-lain">Surat Lain-lain</option>
           </select>
 
           <select id="filterStatus" onchange="tampilTabel()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
@@ -431,7 +427,7 @@
         <div class="px-4 py-3 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
           <span id="teksJumlah">Menampilkan <b>0</b> dari total <b>0</b> berkas arsip</span>
           <button onclick="eksporExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-3.5 py-1.5 rounded-lg transition">
-            Ekspor ke Excel (.csv)
+            Ekspor ke Excel (.xls)
           </button>
         </div>
 

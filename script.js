@@ -21,6 +21,7 @@ const AKUN_DEFAULT = {
   username: "Desa Sukarame",
   password: "sukarame.12",
   nama: "IIS AMINAH",
+  nama: "SUMIATI",
 };
 
 let dataArsip = [];
@@ -266,6 +267,7 @@ document.getElementById("formSurat").addEventListener("submit", function (e) {
     noKk: noKk,
     tempatLahir: document.getElementById("tempatLahir").value.trim(),
     tanggalLahir: document.getElementById("tanggalLahir").value,
+    tanggalMeninggal: document.getElementById("tanggalMeninggal").value,
     jenisKelamin: document.getElementById("jenisKelamin").value,
     agama: document.getElementById("agama").value,
     pendidikan: document.getElementById("pendidikan").value,
@@ -414,6 +416,7 @@ function editData(index) {
   document.getElementById("noKk").value = item.noKk || "";
   document.getElementById("tempatLahir").value = item.tempatLahir || "";
   document.getElementById("tanggalLahir").value = item.tanggalLahir || "";
+  document.getElementById("tanggalMeninggal").value,= item.tanggalMeninggal || "";
   document.getElementById("jenisKelamin").value = item.jenisKelamin || "";
   document.getElementById("agama").value = item.agama || "";
   document.getElementById("pendidikan").value = item.pendidikan || "";
@@ -451,6 +454,7 @@ function cetakResi(index) {
   let barisTambahan = "";
   if (item.noKk) barisTambahan += `<p><b>No. KK:</b> ${item.noKk}</p>`;
   if (item.tempatLahir || item.tanggalLahir) barisTambahan += `<p><b>Tempat, Tgl Lahir:</b> ${ttl}</p>`;
+  if (item.tanggalMeninggal) barisTambahan += `<p><b>tanggal Meninggal:</b> ${item.tanggalMeninggal}</p>`;
   if (item.jenisKelamin) barisTambahan += `<p><b>Jenis Kelamin:</b> ${item.jenisKelamin}</p>`;
   if (item.agama) barisTambahan += `<p><b>Agama:</b> ${item.agama}</p>`;
   if (item.pendidikan) barisTambahan += `<p><b>Pendidikan:</b> ${item.pendidikan}</p>`;
@@ -559,6 +563,7 @@ function eksporExcel() {
             <th>NIK</th>
             <th>Nomor KK</th>
             <th>Tempat, Tanggal Lahir</th>
+            <th>Tanggal Kematian</th>
             <th>Jenis Kelamin</th>
             <th>Agama</th>
             <th>Pendidikan</th>

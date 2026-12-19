@@ -21,7 +21,6 @@ const AKUN_DEFAULT = {
   username: "Desa Sukarame",
   password: "sukarame.12",
   nama: "IIS AMINAH",
-  nama: "SUMIATI",
 };
 
 let dataArsip = [];
@@ -416,7 +415,7 @@ function editData(index) {
   document.getElementById("noKk").value = item.noKk || "";
   document.getElementById("tempatLahir").value = item.tempatLahir || "";
   document.getElementById("tanggalLahir").value = item.tanggalLahir || "";
-  document.getElementById("tanggalMeninggal").value,= item.tanggalMeninggal || "";
+  document.getElementById("tanggalMeninggal").value = item.tanggalMeninggal || "";
   document.getElementById("jenisKelamin").value = item.jenisKelamin || "";
   document.getElementById("agama").value = item.agama || "";
   document.getElementById("pendidikan").value = item.pendidikan || "";
@@ -454,7 +453,7 @@ function cetakResi(index) {
   let barisTambahan = "";
   if (item.noKk) barisTambahan += `<p><b>No. KK:</b> ${item.noKk}</p>`;
   if (item.tempatLahir || item.tanggalLahir) barisTambahan += `<p><b>Tempat, Tgl Lahir:</b> ${ttl}</p>`;
-  if (item.tanggalMeninggal) barisTambahan += `<p><b>tanggal Meninggal:</b> ${item.tanggalMeninggal}</p>`;
+  if (item.tanggalMeninggal) barisTambahan += `<p><b>Tanggal Meninggal:</b> ${item.tanggalMeninggal}</p>`;
   if (item.jenisKelamin) barisTambahan += `<p><b>Jenis Kelamin:</b> ${item.jenisKelamin}</p>`;
   if (item.agama) barisTambahan += `<p><b>Agama:</b> ${item.agama}</p>`;
   if (item.pendidikan) barisTambahan += `<p><b>Pendidikan:</b> ${item.pendidikan}</p>`;
@@ -513,6 +512,7 @@ function eksporExcel() {
           <td style="mso-number-format:'\\@';">${d.nik || "-"}</td>
           <td style="mso-number-format:'\\@';">${d.noKk || "-"}</td>
           <td>${ttl}</td>
+          <td style="text-align:center;">${d.tanggalMeninggal || "-"}</td>
           <td style="text-align:center;">${d.jenisKelamin || "-"}</td>
           <td style="text-align:center;">${d.agama || "-"}</td>
           <td>${d.pendidikan || "-"}</td>
@@ -550,9 +550,9 @@ function eksporExcel() {
     </head>
     <body>
       <table>
-        <tr><td colspan="23" class="kop">PEMERINTAH KABUPATEN GARUT · KECAMATAN LELES</td></tr>
-        <tr><td colspan="23" class="kop">BUKU ARSIP DIGITAL PELAYANAN SURAT DESA SUKARAME (SIBUKARAME)</td></tr>
-        <tr><td colspan="23" class="subkop">Dicetak pada: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</td></tr>
+        <tr><td colspan="24" class="kop">PEMERINTAH KABUPATEN GARUT · KECAMATAN LELES</td></tr>
+        <tr><td colspan="24" class="kop">BUKU ARSIP DIGITAL PELAYANAN SURAT DESA SUKARAME (SIBUKARAME)</td></tr>
+        <tr><td colspan="24" class="subkop">Dicetak pada: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</td></tr>
         <thead>
           <tr>
             <th>No</th>
@@ -594,4 +594,43 @@ function eksporExcel() {
   link.href = URL.createObjectURL(blob);
   link.download = `Arsip_Surat_Desa_Sukarame_${new Date().toISOString().split("T")[0]}.xls`;
   link.click();
+}
+
+function backupData() {
+  const blob = new Blob([JSON.stringify(dataArsip, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `Backup_SIBUKARAME_${new Date().toISOString().split("T")[0]}.json`;
+  link.click();
+}
+
+function restoreData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const dataImport = JSON.parse(e.target.result);
+      if (!Array.isArray(dataImport)) {
+        alert("Format file cadangan tidak sesuai.");
+        return;
+      }
+      if (confirm(`Pulihkan ${dataImport.length} data arsip ke database?`)) {
+        const objekBaru = {};
+        dataImport.forEach((item) => {
+          const { idFirebase, ...isi } = item;
+          const key = idFirebase || db.ref("arsip_surat").push().key;
+          objekBaru[key] = isi;
+        });
+        db.ref("arsip_surat").set(objekBaru).then(() => {
+          alert("Data arsip berhasil dipulihkan!");
+        });
+      }
+    } catch (err) {
+      alert("Gagal membaca file cadangan.");
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
 }

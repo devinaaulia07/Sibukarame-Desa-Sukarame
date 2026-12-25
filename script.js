@@ -34,6 +34,11 @@ window.onload = function () {
   setInterval(perbaruiJam, 1000);
 };
 
+// Helper aman agar tidak error jika id elemen berbeda huruf besar/kecil
+function getElUsia() {
+  return document.getElementById("usia") || document.getElementById("Usia");
+}
+
 // --- SINKRONISASI REAL-TIME ANTAR HP & LAPTOP ---
 function pantauDatabaseOnline() {
   db.ref("pengaturan/akun").on("value", function (snapshot) {
@@ -66,13 +71,17 @@ function pantauDatabaseOnline() {
 
 // Jam & tanggal real-time di header
 function perbaruiJam() {
+  const jamEl = document.getElementById("jamLive");
+  const tglEl = document.getElementById("tanggalLive");
+  if (!jamEl || !tglEl) return;
+
   const sekarang = new Date();
   const jam = String(sekarang.getHours()).padStart(2, "0");
   const menit = String(sekarang.getMinutes()).padStart(2, "0");
   const detik = String(sekarang.getSeconds()).padStart(2, "0");
 
-  document.getElementById("jamLive").textContent = `${jam}.${menit}.${detik} WIB`;
-  document.getElementById("tanggalLive").textContent = sekarang.toLocaleDateString("id-ID", {
+  jamEl.textContent = `${jam}.${menit}.${detik} WIB`;
+  tglEl.textContent = sekarang.toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -93,6 +102,7 @@ function isiPilihanRW() {
 // --- FITUR LIHAT / SEMBUNYIKAN KATA SANDI ---
 function toggleSandi(idInput, tombol) {
   const input = document.getElementById(idInput);
+  if (!input) return;
   if (input.type === "password") {
     input.type = "text";
     tombol.textContent = "Sembunyikan";
@@ -154,39 +164,36 @@ function logout() {
 function muatOperator() {
   document.getElementById("namaOperator").textContent = akunAktif.nama;
   document.getElementById("petugas").value = akunAktif.nama;
-  document.getElementById("editNamaOperator").value = akunAktif.nama;
-  document.getElementById("editUsername").value = akunAktif.username;
+
+  const setUser = document.getElementById("setUser");
+  const setNama = document.getElementById("setNamaOperator");
+  if (setUser) setUser.value = akunAktif.username;
+  if (setNama) setNama.value = akunAktif.nama;
 }
 
 document.getElementById("formUbahAkun").addEventListener("submit", function (e) {
   e.preventDefault();
-  const namaBaru = document.getElementById("editNamaOperator").value.trim().toUpperCase();
-  const userBaru = document.getElementById("editUsername").value.trim();
-  const passLama = document.getElementById("passLama").value.trim();
-  const passBaru = document.getElementById("passBaru").value.trim();
+  const userBaru = document.getElementById("setUser").value.trim();
+  const namaBaru = document.getElementById("setNamaOperator").value.trim().toUpperCase();
+  const passBaru = document.getElementById("setPass").value.trim();
 
-  if (passLama !== akunAktif.password) {
-    alert("Kata sandi lama salah! Perubahan dibatalkan.");
-    return;
-  }
   if (!namaBaru || !userBaru) {
     alert("Nama operator dan username tidak boleh kosong.");
     return;
   }
-  if (passBaru !== "" && passBaru.length < 6) {
+  if (passBaru.length < 6) {
     alert("Kata sandi baru minimal 6 karakter.");
     return;
   }
 
   const akunBaru = {
     username: userBaru,
-    password: passBaru !== "" ? passBaru : akunAktif.password,
+    password: passBaru,
     nama: namaBaru,
   };
 
   db.ref("pengaturan/akun").set(akunBaru).then(() => {
-    document.getElementById("passLama").value = "";
-    document.getElementById("passBaru").value = "";
+    document.getElementById("setPass").value = "";
     alert("Akun berhasil diperbarui dan otomatis tersinkron ke semua perangkat!");
   });
 });
@@ -257,6 +264,8 @@ document.getElementById("formSurat").addEventListener("submit", function (e) {
     return;
   }
 
+  const elUsia = getElUsia();
+
   const dataBaru = {
     noSurat: document.getElementById("noSurat").value.trim(),
     tanggal: document.getElementById("tanggal").value,
@@ -267,6 +276,7 @@ document.getElementById("formSurat").addEventListener("submit", function (e) {
     tempatLahir: document.getElementById("tempatLahir").value.trim(),
     tanggalLahir: document.getElementById("tanggalLahir").value,
     tanggalMeninggal: document.getElementById("tanggalMeninggal").value,
+    usia: elUsia ? elUsia.value.trim() : "",
     jenisKelamin: document.getElementById("jenisKelamin").value,
     agama: document.getElementById("agama").value,
     pendidikan: document.getElementById("pendidikan").value,
@@ -364,7 +374,7 @@ function tampilTabel() {
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-4">${idx + 1}</td>
           <td class="py-3 px-4">
-            <div class="font-mono font-bold text-emerald-800">${item.noSurat}</div>
+            <div class="font-mono font-bold text-emerald-800">${item.noSurat || "-"}</div>
             <div class="text-slate-500 text-[11px]">${item.tanggal} (${item.waktu || "-"})</div>
           </td>
           <td class="py-3 px-4">
@@ -406,6 +416,8 @@ function resetFilter() {
 
 function editData(index) {
   const item = dataArsip[index];
+  const elUsia = getElUsia();
+
   document.getElementById("editIndex").value = index;
   document.getElementById("noSurat").value = item.noSurat || "";
   document.getElementById("tanggal").value = item.tanggal || "";
@@ -416,7 +428,7 @@ function editData(index) {
   document.getElementById("tempatLahir").value = item.tempatLahir || "";
   document.getElementById("tanggalLahir").value = item.tanggalLahir || "";
   document.getElementById("tanggalMeninggal").value = item.tanggalMeninggal || "";
-  document.getElementById("usia").value = item.usia || "";
+  if (elUsia) elUsia.value = item.usia || "";
   document.getElementById("jenisKelamin").value = item.jenisKelamin || "";
   document.getElementById("agama").value = item.agama || "";
   document.getElementById("pendidikan").value = item.pendidikan || "";
@@ -455,7 +467,7 @@ function cetakResi(index) {
   if (item.noKk) barisTambahan += `<p><b>No. KK:</b> ${item.noKk}</p>`;
   if (item.tempatLahir || item.tanggalLahir) barisTambahan += `<p><b>Tempat, Tgl Lahir:</b> ${ttl}</p>`;
   if (item.tanggalMeninggal) barisTambahan += `<p><b>Tanggal Meninggal:</b> ${item.tanggalMeninggal}</p>`;
-  if (item.usia) barisTambahan += `<p><b>usia:</b> ${item.usia}</p>`;
+  if (item.usia) barisTambahan += `<p><b>Usia:</b> ${item.usia} tahun</p>`;
   if (item.jenisKelamin) barisTambahan += `<p><b>Jenis Kelamin:</b> ${item.jenisKelamin}</p>`;
   if (item.agama) barisTambahan += `<p><b>Agama:</b> ${item.agama}</p>`;
   if (item.pendidikan) barisTambahan += `<p><b>Pendidikan:</b> ${item.pendidikan}</p>`;
@@ -466,24 +478,47 @@ function cetakResi(index) {
   if (item.namaAyah) barisTambahan += `<p><b>Nama Ayah:</b> ${item.namaAyah}</p>`;
   if (item.namaIbu) barisTambahan += `<p><b>Nama Ibu:</b> ${item.namaIbu}</p>`;
 
-  document.getElementById("isiResi").innerHTML = `
-    <p><b>No. Registrasi:</b> ${item.noSurat}</p>
-    <p><b>Tanggal Masuk:</b> ${item.tanggal} (${item.waktu || "-"})</p>
-    <p><b>Nama Pemohon:</b> ${item.nama}</p>
-    <p><b>NIK:</b> ${item.nik || "-"}</p>
-    ${barisTambahan}
-    <p><b>Alamat:</b> ${item.kampung}, ${item.rw} / ${item.rt}, Desa Sukarame</p>
-    <p><b>Jenis Surat:</b> ${item.jenisSurat}</p>
-    <p><b>Keperluan:</b> ${item.keperluan}</p>
-    <p><b>Status:</b> ${item.status}</p>
+  const wadahCetak = document.getElementById("isiCetak") || document.getElementById("isiResi");
+  if (!wadahCetak) return;
+
+  wadahCetak.innerHTML = `
+    <div class="text-center border-b border-slate-300 pb-3 mb-3">
+      <h3 class="font-bold text-sm uppercase">Pemerintah Kabupaten Garut</h3>
+      <h4 class="font-bold text-xs uppercase">Desa Sukarame - Kecamatan Leles</h4>
+      <p class="text-[11px] text-slate-500">Bukti Tanda Terima Pelayanan Surat (SIBUKARAME)</p>
+    </div>
+    <div class="space-y-1 text-xs">
+      <p><b>No. Registrasi:</b> ${item.noSurat || "-"}</p>
+      <p><b>Tanggal Masuk:</b> ${item.tanggal} (${item.waktu || "-"})</p>
+      <p><b>Nama Pemohon:</b> ${item.nama}</p>
+      <p><b>NIK:</b> ${item.nik || "-"}</p>
+      ${barisTambahan}
+      <p><b>Alamat:</b> ${item.kampung}, ${item.rw} / ${item.rt}, Desa Sukarame</p>
+      <p><b>Jenis Surat:</b> ${item.jenisSurat}</p>
+      <p><b>Keperluan:</b> ${item.keperluan}</p>
+      <p><b>Status:</b> ${item.status}</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 text-center text-xs pt-6 mt-4 border-t border-dashed border-slate-300">
+      <div>
+        <p class="mb-10">Pemohon,</p>
+        <p class="font-semibold">( ${item.nama} )</p>
+      </div>
+      <div>
+        <p class="mb-10">Petugas Pelayanan,</p>
+        <p class="font-semibold">( ${item.petugas} )</p>
+      </div>
+    </div>
   `;
-  document.getElementById("ttdPemohon").textContent = `( ${item.nama} )`;
-  document.getElementById("ttdPetugas").textContent = `( ${item.petugas} )`;
+
   document.getElementById("modalCetak").classList.remove("hidden");
 }
 
-function tutupModal() {
+function tutupModalCetak() {
   document.getElementById("modalCetak").classList.add("hidden");
+}
+
+function tutupModal() {
+  tutupModalCetak();
 }
 
 function hitungStatistik() {
@@ -553,9 +588,9 @@ function eksporExcel() {
     </head>
     <body>
       <table>
-        <tr><td colspan="24" class="kop">PEMERINTAH KABUPATEN GARUT · KECAMATAN LELES</td></tr>
-        <tr><td colspan="24" class="kop">BUKU ARSIP DIGITAL PELAYANAN SURAT DESA SUKARAME (SIBUKARAME)</td></tr>
-        <tr><td colspan="24" class="subkop">Dicetak pada: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</td></tr>
+        <tr><td colspan="25" class="kop">PEMERINTAH KABUPATEN GARUT · KECAMATAN LELES</td></tr>
+        <tr><td colspan="25" class="kop">BUKU ARSIP DIGITAL PELAYANAN SURAT DESA SUKARAME (SIBUKARAME)</td></tr>
+        <tr><td colspan="25" class="subkop">Dicetak pada: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</td></tr>
         <thead>
           <tr>
             <th>No</th>

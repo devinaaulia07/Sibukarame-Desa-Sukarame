@@ -416,6 +416,7 @@ function editData(index) {
   document.getElementById("tempatLahir").value = item.tempatLahir || "";
   document.getElementById("tanggalLahir").value = item.tanggalLahir || "";
   document.getElementById("tanggalMeninggal").value = item.tanggalMeninggal || "";
+  document.getElementById("usia").value = item.usia || "";
   document.getElementById("jenisKelamin").value = item.jenisKelamin || "";
   document.getElementById("agama").value = item.agama || "";
   document.getElementById("pendidikan").value = item.pendidikan || "";
@@ -454,6 +455,7 @@ function cetakResi(index) {
   if (item.noKk) barisTambahan += `<p><b>No. KK:</b> ${item.noKk}</p>`;
   if (item.tempatLahir || item.tanggalLahir) barisTambahan += `<p><b>Tempat, Tgl Lahir:</b> ${ttl}</p>`;
   if (item.tanggalMeninggal) barisTambahan += `<p><b>Tanggal Meninggal:</b> ${item.tanggalMeninggal}</p>`;
+  if (item.usia) barisTambahan += `<p><b>usia:</b> ${item.usia}</p>`;
   if (item.jenisKelamin) barisTambahan += `<p><b>Jenis Kelamin:</b> ${item.jenisKelamin}</p>`;
   if (item.agama) barisTambahan += `<p><b>Agama:</b> ${item.agama}</p>`;
   if (item.pendidikan) barisTambahan += `<p><b>Pendidikan:</b> ${item.pendidikan}</p>`;
@@ -513,6 +515,7 @@ function eksporExcel() {
           <td style="mso-number-format:'\\@';">${d.noKk || "-"}</td>
           <td>${ttl}</td>
           <td style="text-align:center;">${d.tanggalMeninggal || "-"}</td>
+          <td style="text-align:center;">${d.usia || "-"}</td>
           <td style="text-align:center;">${d.jenisKelamin || "-"}</td>
           <td style="text-align:center;">${d.agama || "-"}</td>
           <td>${d.pendidikan || "-"}</td>
@@ -564,6 +567,7 @@ function eksporExcel() {
             <th>Nomor KK</th>
             <th>Tempat, Tanggal Lahir</th>
             <th>Tanggal Kematian</th>
+            <th>Usia</th>
             <th>Jenis Kelamin</th>
             <th>Agama</th>
             <th>Pendidikan</th>

@@ -9,13 +9,28 @@ body {
   .no-print {
     display: none !important;
   }
-  #modalCetak {
-    position: static;
-    background: white;
-    padding: 0;
+
+  body {
+    background: #ffffff !important;
   }
-  #areaCetak {
+
+  #modalCetak {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  #modalCetak > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  #isiCetak {
     width: 100%;
-    color: black;
+    color: #000000 !important;
   }
 }

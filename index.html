@@ -199,7 +199,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+            <!-- Diperbaiki: md:grid-cols-3 agar 6 kolom rapi (2 baris x 3 kolom) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
                 <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tempat Lahir</label>
                 <input type="text" id="tempatLahir" placeholder="Contoh: Garut" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
@@ -214,7 +215,8 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Usia</label>
-                <input type="date" id="Usia" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <!-- Diperbaiki: type="number" bukan type="date" -->
+                <input type="number" id="Usia" min="0" max="150" placeholder="Contoh: 25" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
               </div>
               <div>
                 <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jenis Kelamin</label>
@@ -567,5 +569,34 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="script.js"></script>
+
+  <!-- Tambahan: Jam & Tanggal Live WIB -->
+  <script>
+    function updateJamLive() {
+      const jamEl = document.getElementById('jamLive');
+      const tglEl = document.getElementById('tanggalLive');
+      if (!jamEl || !tglEl) return;
+
+      const now = new Date();
+      const jam = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).replace(/:/g, '.') + ' WIB';
+
+      const tgl = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      jamEl.textContent = jam;
+      tglEl.textContent = tgl;
+    }
+
+    updateJamLive();
+    setInterval(updateJamLive, 1000);
+  </script>
 </body>
 </html>
